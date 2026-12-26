@@ -35,13 +35,14 @@ Kotlin, Java 21, Spring Boot 3.4 (RSocket, Security, reactive MongoDB), Eureka, 
 docker compose up -d
 ```
 
+MongoDB starts as a single-node replica set, which change streams require.
+
 ```bash
 cd sf-chat-service && ./gradlew bootRun
 ```
 
 Before using it:
 
-- Change streams need MongoDB running as a replica set, which `docker-compose.yml` does not configure yet.
 - Create a `sf-chat` realm in Keycloak (port 8081) and check that `issuer-uri` in `application.yaml` matches the URL
   your Keycloak version exposes.
 

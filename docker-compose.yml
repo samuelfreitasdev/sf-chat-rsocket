@@ -24,6 +24,13 @@ services:
   mongodb:
     image: mongo:latest
 #    image: bitnami/mongodb:latest
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      # starts the single-node replica set on the first run; change streams require it
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}).ok }"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
     volumes:
       - mongodata:/data/db
     ports:
