@@ -1,4 +1,4 @@
-FROM gradle:jdk-21-and-23-alpine AS GRADLE_TOOL_CHAIN
+FROM gradle:jdk-25-and-27-alpine AS GRADLE_TOOL_CHAIN
 #FROM eclipse-temurin:23-jdk-alpine AS GRADLE_TOOL_CHAIN
 
 WORKDIR /
