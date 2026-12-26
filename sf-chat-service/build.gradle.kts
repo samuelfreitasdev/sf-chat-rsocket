@@ -28,13 +28,13 @@ extra["springCloudVersion"] = "2024.0.0"
 val mockitoAgent = configurations.create("mockitoAgent")
 
 dependencies {
-    runtimeOnly("io.netty:netty-all:4.1.118.Final")
+    runtimeOnly("io.netty:netty-all:4.2.22.Final")
 
     implementation("io.projectreactor:reactor-tools")
     implementation("io.projectreactor.kotlin:reactor-kotlin-extensions")
 
     implementation("org.springframework.cloud:spring-cloud-starter")
-    implementation("com.github.ben-manes.caffeine:caffeine:3.2.0") // To spring cloud load balancer
+    implementation("com.github.ben-manes.caffeine:caffeine:3.3.1") // To spring cloud load balancer
 
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-rsocket")
@@ -71,12 +71,12 @@ dependencies {
     testImplementation("org.testcontainers:mongodb")
     testImplementation("com.github.dasniko:testcontainers-keycloak:3.6.0")
 
-    testImplementation("org.keycloak:keycloak-admin-client:26.0.4")
+    testImplementation("org.keycloak:keycloak-admin-client:26.0.13")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    testImplementation("org.mockito:mockito-core:5.14.0")
-    mockitoAgent("org.mockito:mockito-core:5.14.0") { isTransitive = false }
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    mockitoAgent("org.mockito:mockito-core:5.25.0") { isTransitive = false }
 }
 
 dependencyManagement {
