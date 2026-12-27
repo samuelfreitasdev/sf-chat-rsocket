@@ -1,13 +1,13 @@
-FROM gradle:jdk-21-and-23-alpine AS GRADLE_TOOL_CHAIN
+FROM gradle:jdk-25-and-27-alpine AS GRADLE_TOOL_CHAIN
 #FROM eclipse-temurin:23-jdk-alpine AS GRADLE_TOOL_CHAIN
 
 WORKDIR /
 COPY . .
 
-RUN ./gradlew build
+RUN ./gradlew bootJar --no-daemon
 
 
-FROM eclipse-temurin:23-jdk-alpine
+FROM eclipse-temurin:25-jdk-alpine
 
 WORKDIR /app
 

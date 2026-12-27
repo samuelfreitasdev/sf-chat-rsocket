@@ -27,7 +27,7 @@ When a stream is cancelled, the service saves a resume timestamp so the next con
 
 ## Stack
 
-Kotlin, Java 21, Spring Boot 3.4 (RSocket, Security, reactive MongoDB), Eureka, Testcontainers.
+Kotlin, Java 25, Spring Boot 4 (RSocket, Security, reactive MongoDB), Eureka, Testcontainers.
 
 ## Run
 

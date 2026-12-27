@@ -1,7 +1,7 @@
 plugins {
 	kotlin("jvm") version "2.5.0"
 	kotlin("plugin.spring") version "2.5.0"
-	id("org.springframework.boot") version "3.4.1"
+	id("org.springframework.boot") version "4.2.1"
 	id("io.spring.dependency-management") version "1.1.7"
 //	id("org.graalvm.buildtools.native") version "0.10.4"
 }
@@ -11,7 +11,7 @@ version = "0.0.1-SNAPSHOT"
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(25)
 	}
 }
 
@@ -19,15 +19,12 @@ repositories {
 	mavenCentral()
 }
 
-extra["springCloudVersion"] = "2024.0.0"
+extra["springCloudVersion"] = "2026.0.1"
 
 dependencies {
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
 
-	implementation("org.springframework.cloud:spring-cloud-starter") {
-		exclude("org.springframework.boot:spring-boot-starter-tomcat")
-	}
-	implementation("org.springframework.boot:spring-boot-starter-undertow")
+	implementation("org.springframework.cloud:spring-cloud-starter")
 	implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-server")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
