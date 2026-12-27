@@ -25,7 +25,7 @@ class InMemoryUserChatsRepository(
 
     override fun findUserChatRooms(username: Mono<String>): Mono<Set<UUID>> {
         return username
-            .map(userChats::get)
+            .mapNotNull { userChats[it] }
     }
 
     override fun clear(): Flux<UserChats> {

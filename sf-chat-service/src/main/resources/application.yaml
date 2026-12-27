@@ -1,14 +1,13 @@
 spring:
   application:
     name: sf-chat-service
+  mongodb:
+    uri: mongodb://localhost:27017/sf-chat-service
+    representation:
+      uuid: standard
   data:
     mongodb:
-      uri: mongodb://localhost/sf-chat-service
-      host: localhost
-      port: 27017
-      database: sf-chat-service
       auto-index-creation: true
-      uuid-representation: standard
   rsocket:
     server:
       transport: tcp
