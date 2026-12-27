@@ -69,7 +69,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:mongodb")
-    testImplementation("com.github.dasniko:testcontainers-keycloak:3.6.0")
+    testImplementation("com.github.dasniko:testcontainers-keycloak:4.4.1")
 
     testImplementation("org.keycloak:keycloak-admin-client:26.0.13")
 
