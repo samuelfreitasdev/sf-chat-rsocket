@@ -7,7 +7,7 @@ COPY . .
 RUN ./gradlew build
 
 
-FROM eclipse-temurin:23-jdk-alpine
+FROM eclipse-temurin:25-jdk-alpine
 
 WORKDIR /app
 
