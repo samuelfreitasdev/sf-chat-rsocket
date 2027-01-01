@@ -1,6 +1,7 @@
 package com.sf.chatservice.domain.message
 
 import com.sf.chatservice.common.JwtUtil
+import com.sf.chatservice.domain.chats.ChatService
 import com.sf.chatservice.domain.chats.repository.UserChatsPort
 import com.sf.chatservice.domain.message.api.InputMessage
 import com.sf.chatservice.domain.message.api.Message
@@ -21,6 +22,7 @@ private val logger = KotlinLogging.logger {}
 class MessageController(
     private val clock: Clock,
     private val userChatsPort: UserChatsPort,
+    private val chatService: ChatService,
     private val messageRepository: MessageRepository,
     private val messageWatcher: NewMessageWatcher
 ) {
@@ -32,7 +34,10 @@ class MessageController(
     ): Flux<Message> {
         val userNameMono = jwtMono.map(JwtUtil::extractUserName)
         val messages = userNameMono.flatMapMany { username ->
-            incomingMessages.map { it.toMessageDocument(username, clock) }
+            incomingMessages.concatMap { message ->
+                chatService.requireMember(username, message.chatRoomId)
+                    .then(Mono.fromSupplier { message.toMessageDocument(username, clock) })
+            }
         }
 
         val saveFailures = messageRepository.saveAll(messages)
@@ -50,7 +55,10 @@ class MessageController(
     @MessageMapping("send-message")
     fun handle(inputMessage: InputMessage, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Message> {
         return jwtMono.map(JwtUtil::extractUserName)
-            .map { inputMessage.toMessageDocument(it, clock) }
+            .flatMap { username ->
+                chatService.requireMember(username, inputMessage.chatRoomId)
+                    .then(Mono.fromSupplier { inputMessage.toMessageDocument(username, clock) })
+            }
             .flatMap(messageRepository::save)
             .map(Message::from)
     }

@@ -21,8 +21,12 @@ flowchart LR
 
 | Route | What it does |
 |---|---|
-| `create-chat` | creates a chat room and adds the user to it |
-| `join-chat` | adds the user to an existing room |
+| `create-chat` | creates a chat room, owned by the user |
+| `join-chat` | joins a room, or asks to, following its join policy |
+| `invite-to-chat` | a member invites someone to an invite only room |
+| `get-join-requests` | the owner lists who waits for approval |
+| `decide-join-request` | the owner approves or refuses a request |
+| `set-join-policy` | the owner changes who may join |
 | `get-user-chats` | lists the user's rooms |
 | `send-message` | saves one message |
 | `messages-stream` | streams new messages from the user's rooms |
@@ -30,6 +34,19 @@ flowchart LR
 
 The service saves the change stream resume token of each delivered message, so the next connection continues after
 it. Delivery is at least once: a client that drops may receive its last message again.
+
+## Who may join a chat
+
+The owner chooses a policy per chat, on creation or later with `set-join-policy`:
+
+| Policy | Who gets in |
+|---|---|
+| `INVITE` (default) | who a member invited |
+| `APPROVAL` | who the owner approved; `join-chat` answers `false` while the request waits |
+| `OPEN` | anyone who has the chat id |
+
+Only members can send to a chat or receive its messages. Chats created before the join policies keep their members but
+accept nobody new.
 
 ## Stack
 
@@ -74,8 +91,12 @@ Connect over TCP to port 7000. Send the `access_token` as authentication metadat
 
 | Route | Interaction | Request | Response |
 |---|---|---|---|
-| `create-chat` | request/response | any string | `{"chatId": "<uuid>"}` |
-| `join-chat` | request/response | `{"chatId": "<uuid>"}` | `true` |
+| `create-chat` | request/response | `INVITE`, `APPROVAL` or `OPEN` | `{"chatId": "<uuid>"}` |
+| `join-chat` | request/response | `{"chatId": "<uuid>"}` | `true`, or `false` while waiting for approval |
+| `invite-to-chat` | request/response | `{"chatId": "<uuid>", "username": "<name>"}` | `true` |
+| `get-join-requests` | request/response | `{"chatId": "<uuid>"}` | `["<name>"]` |
+| `decide-join-request` | request/response | `{"chatId": "<uuid>", "username": "<name>", "approve": true}` | `true` |
+| `set-join-policy` | request/response | `{"chatId": "<uuid>", "policy": "OPEN"}` | `true` |
 | `get-user-chats` | request/response | none | `["<uuid>"]` |
 | `send-message` | request/response | message | stored message |
 | `messages-stream` | request/stream | none | stream of messages |
@@ -94,8 +115,7 @@ cd sf-chat-service && ./gradlew test
 
 ## Known limitations
 
-- There is no authorization per chat: any authenticated user can join any chat and send to it
-  ([#16](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/16)).
+- Nobody can leave or be removed from a chat, and ownership cannot be transferred.
 - The compose file uses development credentials and no TLS.
 
 See the [open issues](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues) for the rest.

@@ -2,7 +2,12 @@ package com.sf.chatservice.domain.chats
 
 import com.sf.chatservice.common.JwtUtil
 import com.sf.chatservice.domain.chats.api.ChatCreatedResponse
+import com.sf.chatservice.domain.chats.api.ChatRequest
+import com.sf.chatservice.domain.chats.api.InviteRequest
 import com.sf.chatservice.domain.chats.api.JoinChatRequest
+import com.sf.chatservice.domain.chats.api.JoinDecisionRequest
+import com.sf.chatservice.domain.chats.api.JoinPolicyRequest
+import com.sf.chatservice.domain.chats.repository.JoinPolicy
 import com.sf.chatservice.domain.chats.repository.UserChatsPort
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.messaging.handler.annotation.MessageMapping
@@ -15,26 +20,42 @@ import java.util.*
 private val logger = KotlinLogging.logger {}
 
 @Controller
-class ChatController(private val userChatsRepository: UserChatsPort) {
+class ChatController(
+    private val chatService: ChatService,
+    private val userChatsRepository: UserChatsPort
+) {
 
     @MessageMapping("create-chat")
-    fun createChat(join: String?, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<ChatCreatedResponse> {
+    fun createChat(policy: String?, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<ChatCreatedResponse> {
         logger.info { "Creating new chat" }
-        val chatId = UUID.randomUUID()
-        val username = jwtUsername(jwtMono)
+        // any other payload, which earlier clients send, means the most restrictive default
+        val joinPolicy = JoinPolicy.entries.find { it.name == policy?.trim('"') } ?: JoinPolicy.INVITE
 
-        return userChatsRepository
-            .insertUserOnChat(username, chatId)
-            .log()
-            .map { ChatCreatedResponse(chatId) }
+        return jwtUsername(jwtMono)
+            .flatMap { chatService.create(it, joinPolicy) }
+            .map { ChatCreatedResponse(it) }
     }
 
     @MessageMapping("join-chat")
-    fun joinChat(joinChatRequest: JoinChatRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> {
-        val username = jwtUsername(jwtMono)
-        return userChatsRepository.insertUserOnChat(username, joinChatRequest.chatId)
-            .log()
-    }
+    fun joinChat(request: JoinChatRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.join(it, request.chatId) }
+
+    @MessageMapping("invite-to-chat")
+    fun invite(request: InviteRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.invite(it, request.chatId, request.username) }
+
+    @MessageMapping("get-join-requests")
+    fun joinRequests(request: ChatRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Set<String>> =
+        jwtUsername(jwtMono).flatMap { chatService.joinRequests(it, request.chatId) }
+
+    @MessageMapping("decide-join-request")
+    fun decideJoinRequest(request: JoinDecisionRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono)
+            .flatMap { chatService.decideJoinRequest(it, request.chatId, request.username, request.approve) }
+
+    @MessageMapping("set-join-policy")
+    fun setJoinPolicy(request: JoinPolicyRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.setPolicy(it, request.chatId, request.policy) }
 
     @MessageMapping("get-user-chats")
     fun getUserChats(@AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Set<UUID>> {

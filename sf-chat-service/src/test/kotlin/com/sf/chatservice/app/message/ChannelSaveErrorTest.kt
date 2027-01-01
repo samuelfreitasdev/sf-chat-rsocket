@@ -1,6 +1,7 @@
 package com.sf.chatservice.app.message
 
 import com.sf.chatservice.app.ChatBaseTest
+import com.sf.chatservice.domain.chats.api.ChatCreatedResponse
 import com.sf.chatservice.domain.message.api.Message
 import com.sf.chatservice.domain.message.repository.MessageRepository
 import com.sf.chatservice.domain.message.repository.model.MessageDocument
@@ -12,7 +13,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import reactor.core.publisher.Flux
 import reactor.test.StepVerifier
 import java.time.Duration
-import java.util.*
 
 class ChannelSaveErrorTest : ChatBaseTest() {
 
@@ -27,9 +27,16 @@ class ChannelSaveErrorTest : ChatBaseTest() {
                     .flatMap { Flux.error<MessageDocument>(IllegalStateException("message not stored")) }
             }
 
+        val chatId = requesterUser1!!
+            .route("create-chat")
+            .data("chat")
+            .retrieveMono(ChatCreatedResponse::class.java)
+            .block(Duration.ofSeconds(20))!!
+            .chatId
+
         val channel = requesterUser1!!
             .route("chat-channel")
-            .data(Flux.just(mapOf("content" to "hello", "chatRoomId" to UUID.randomUUID())))
+            .data(Flux.just(mapOf("content" to "hello", "chatRoomId" to chatId)))
             .retrieveFlux(Message::class.java)
 
         StepVerifier.create(channel)
