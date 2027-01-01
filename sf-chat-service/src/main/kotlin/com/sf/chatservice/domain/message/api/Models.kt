@@ -6,11 +6,10 @@ import java.time.Instant
 import java.util.*
 
 data class InputMessage(
-    val usernameFrom: String,
     val content: String,
     val chatRoomId: UUID
 ) {
-    fun toMessageDocument(clock: Clock): MessageDocument {
+    fun toMessageDocument(usernameFrom: String, clock: Clock): MessageDocument {
         return MessageDocument(
             id = UUID.randomUUID(),
             usernameFrom = usernameFrom,

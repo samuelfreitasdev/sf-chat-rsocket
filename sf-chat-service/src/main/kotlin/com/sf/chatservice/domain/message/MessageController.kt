@@ -5,7 +5,6 @@ import com.sf.chatservice.domain.chats.repository.UserChatsPort
 import com.sf.chatservice.domain.message.api.InputMessage
 import com.sf.chatservice.domain.message.api.Message
 import com.sf.chatservice.domain.message.repository.MessageRepository
-import com.sf.chatservice.domain.message.repository.model.MessageDocument
 import com.sf.chatservice.domain.message.service.NewMessageWatcher
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.messaging.handler.annotation.MessageMapping
@@ -32,14 +31,16 @@ class MessageController(
         incomingMessages: Flux<InputMessage>,
         @AuthenticationPrincipal jwtMono: Mono<Jwt>
     ): Flux<Message> {
-        val messages = incomingMessages.map { it.toMessageDocument(clock) }
+        val userNameMono = jwtMono.map(JwtUtil::extractUserName)
+        val messages = userNameMono.flatMapMany { username ->
+            incomingMessages.map { it.toMessageDocument(username, clock) }
+        }
 
         val incomingMessagesSubscription = messageRepository.saveAll(messages)
             .then()
             .subscribeOn(Schedulers.boundedElastic())
             .subscribe()
 
-        val userNameMono = jwtMono.map(JwtUtil::extractUserName)
         val userChats = userChatsPort.findUserChatRooms(userNameMono)
 
         return messageWatcher.newMessagesForChats(userChats, userNameMono)
@@ -50,14 +51,9 @@ class MessageController(
 
     @MessageMapping("send-message")
     fun handle(inputMessage: InputMessage, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Message> {
-        val messageDocument = MessageDocument(
-            inputMessage.usernameFrom,
-            inputMessage.content,
-            inputMessage.chatRoomId,
-            clock.instant()
-        )
-
-        return messageRepository.save(messageDocument)
+        return jwtMono.map(JwtUtil::extractUserName)
+            .map { inputMessage.toMessageDocument(it, clock) }
+            .flatMap(messageRepository::save)
             .map(Message::from)
     }
 

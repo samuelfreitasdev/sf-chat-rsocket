@@ -35,7 +35,7 @@ class ContainersConfig {
     @Bean
     @ServiceConnection
     fun mongodb(): MongoDBContainer {
-        val mongo = MongoDBContainer(MongoDbConstants.MONGODB_IMAGE)
+        val mongo = MongoDBContainer(MongoDbConstants.MONGODB_IMAGE).withReplicaSet()
         return mongo
     }
 
