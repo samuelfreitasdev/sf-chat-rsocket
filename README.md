@@ -84,7 +84,8 @@ Connect over TCP to port 7000. Send the `access_token` as authentication metadat
 | `messages-stream` | request/stream | none | stream of messages |
 | `chat-channel` | channel | stream of messages | stream of messages |
 
-A message is `{"usernameFrom": "<you>", "content": "hello", "chatRoomId": "<uuid>"}`. A stored message also has `time`.
+A message is `{"content": "hello", "chatRoomId": "<uuid>"}`. A stored message also has `time` and `usernameFrom`, taken from the
+token.
 
 ## Test
 
@@ -98,7 +99,6 @@ cd sf-chat-service && ./gradlew test
 
 - There is no authorization per chat: any authenticated user can join any chat and send to it
   ([#16](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/16)).
-- The sender name is taken from the request ([#15](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/15)).
 - The Keycloak realm is created by hand ([#20](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/20)).
 - The compose file uses development credentials and no TLS.
 
