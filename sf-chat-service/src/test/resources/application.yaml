@@ -1,4 +1,7 @@
 spring:
+  mongodb:
+    representation:
+      uuid: standard
   rsocket:
     server:
       port: 0

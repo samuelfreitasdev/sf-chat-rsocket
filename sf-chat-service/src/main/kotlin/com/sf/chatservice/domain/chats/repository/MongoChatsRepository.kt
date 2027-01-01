@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate
 import org.springframework.data.mongodb.core.query.Criteria
 import org.springframework.data.mongodb.core.query.Query
+import org.springframework.data.mongodb.core.query.Update
 import org.springframework.stereotype.Repository
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
@@ -20,15 +21,14 @@ class MongoChatsRepository(
     private val logger = KotlinLogging.logger {}
 
     override fun insertUserOnChat(username: Mono<String>, chatId: UUID): Mono<Boolean> {
-        return username.flatMap { _username ->
-            val query = Query.query(Criteria.where("username").`is`(_username))
+        return username.flatMap { name ->
+            val query = Query.query(Criteria.where("username").`is`(name))
+            val update = Update()
+                .setOnInsert("_id", UUID.randomUUID())
+                .addToSet("chats", chatId)
 
-            val document = mongoTemplate
-                .findOne(query, UserChats::class.java)
-                .defaultIfEmpty(UserChats(username = _username, chatId))
-
-            return@flatMap mongoTemplate.save(document)
-                .doOnNext { logger.info { "Saving document $_username:$chatId" } }
+            mongoTemplate.upsert(query, update, UserChats::class.java)
+                .doOnNext { logger.info { "Saving document $name:$chatId" } }
                 .map { true }
         }
     }
