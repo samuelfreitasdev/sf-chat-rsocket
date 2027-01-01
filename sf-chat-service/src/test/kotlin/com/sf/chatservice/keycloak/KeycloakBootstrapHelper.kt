@@ -42,7 +42,8 @@ class KeycloakBootstrapHelper(
                 realmRoles = listOf("admin")
             }
 
-        keycloakAdminClient.realm(realm).users().create(user)
+        // answers 409, which is fine, when an earlier test class already created the user
+        keycloakAdminClient.realm(realm).users().create(user).close()
 
         val token = KeycloakBuilder
             .builder()
