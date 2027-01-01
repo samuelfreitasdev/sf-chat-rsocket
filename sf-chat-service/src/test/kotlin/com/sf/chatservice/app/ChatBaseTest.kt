@@ -14,18 +14,14 @@ import org.springframework.context.annotation.Import
 import org.springframework.messaging.rsocket.RSocketRequester
 import org.springframework.security.rsocket.metadata.BearerTokenAuthenticationEncoder
 import org.springframework.security.rsocket.metadata.BearerTokenMetadata
-import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.ActiveProfiles
-import org.testcontainers.junit.jupiter.Testcontainers
 
 @SpringBootTest(
     classes = [ChatApplication::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DirtiesContext
 @ActiveProfiles(value = ["test"])
-@Testcontainers
 @Import(ContainersConfig::class)
 class ChatBaseTest {
 

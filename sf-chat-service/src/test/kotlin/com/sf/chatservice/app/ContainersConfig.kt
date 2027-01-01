@@ -10,6 +10,10 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.testcontainers.mongodb.MongoDBContainer
 
 
+/**
+ * The containers start once per test JVM and are shared by every Spring context; Testcontainers removes them when the
+ * JVM exits. Starting them per test class was most of the test time.
+ */
 @TestConfiguration(proxyBeanMethods = false)
 class ContainersConfig {
 
@@ -21,30 +25,29 @@ class ContainersConfig {
         }
     }
 
-    @Bean
-    fun keycloak(): KeycloakContainer {
-        return KeycloakContainer(KeycloakConstants.KEYCLOAK_IMAGE)
-            .withReuse(true)
-    }
+    // no destroy method: closing one context must not stop a container the others use
+    @Bean(destroyMethod = "")
+    fun keycloak(): KeycloakContainer = SharedContainers.keycloak
 
     @Bean
-    fun keycloakBootstrapHelper(keycloakContainer: KeycloakContainer): KeycloakBootstrapHelper {
-        return KeycloakBootstrapHelper(keycloakContainer)
-    }
+    fun keycloakBootstrapHelper(): KeycloakBootstrapHelper = SharedContainers.keycloakHelper
 
-    @Bean
+    @Bean(destroyMethod = "")
     @ServiceConnection
-    fun mongodb(): MongoDBContainer {
-        val mongo = MongoDBContainer(MongoDbConstants.MONGODB_IMAGE).withReplicaSet()
-        return mongo
-    }
+    fun mongodb(): MongoDBContainer = SharedContainers.mongodb
 
-    object KeycloakConstants {
-        const val KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:26.8.4"
-    }
+    private object SharedContainers {
+        private const val KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:26.8.4"
+        private const val MONGODB_IMAGE = "mongo:9.0.9"
 
-    object MongoDbConstants {
-        const val MONGODB_IMAGE: String = "mongo:9.0.9"
+        val keycloak: KeycloakContainer by lazy { KeycloakContainer(KEYCLOAK_IMAGE).apply { start() } }
+
+        // creates the realm and the client, so it must also happen only once
+        val keycloakHelper: KeycloakBootstrapHelper by lazy { KeycloakBootstrapHelper(keycloak) }
+
+        val mongodb: MongoDBContainer by lazy {
+            MongoDBContainer(MONGODB_IMAGE).withReplicaSet().apply { start() }
+        }
     }
 
 }
