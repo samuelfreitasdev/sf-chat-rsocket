@@ -40,11 +40,11 @@ class ContainersConfig {
     }
 
     object KeycloakConstants {
-        const val KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:latest"
+        const val KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:26.8.4"
     }
 
     object MongoDbConstants {
-        const val MONGODB_IMAGE: String = "mongo:latest"
+        const val MONGODB_IMAGE: String = "mongo:9.0.9"
     }
 
 }
