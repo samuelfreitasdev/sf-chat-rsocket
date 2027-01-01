@@ -47,22 +47,18 @@ You need Docker and JDK 25.
 
    MongoDB starts as a single-node replica set, which change streams require.
 
-2. In the Keycloak console (<http://localhost:8081>, `admin` / `admin`, local development only) create:
-   - a realm named `sf-chat`;
-   - a client `sf-chat-cli` with *Direct access grants* enabled and client authentication off;
-   - a user with username, first name, last name, email and a non-temporary password.
+2. Keycloak imports the `sf-chat` realm with the public client `sf-chat-cli`. In its console
+   (<http://localhost:8081>, `admin` / `admin`, local development only) add a user to that realm with username, first
+   name, last name, email and a non-temporary password.
 
 3. Start the chat service:
 
    ```bash
    cd sf-chat-service
-   SPRING_RSOCKET_SERVER_PORT=7000 \
-   SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI=http://localhost:8081/realms/sf-chat \
-   ./gradlew bootRun
+   SPRING_RSOCKET_SERVER_PORT=7000 ./gradlew bootRun
    ```
 
-   Both variables are needed with the current `application.yaml`: it sets no RSocket port, and its issuer URL uses the
-   old `/auth` path.
+   The variable is needed because `application.yaml` sets no RSocket port.
 
 4. Get a token:
 
@@ -100,7 +96,6 @@ cd sf-chat-service && ./gradlew test
 
 - There is no authorization per chat: any authenticated user can join any chat and send to it
   ([#16](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/16)).
-- The Keycloak realm is created by hand ([#20](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues/20)).
 - The compose file uses development credentials and no TLS.
 
 See the [open issues](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues) for the rest.
