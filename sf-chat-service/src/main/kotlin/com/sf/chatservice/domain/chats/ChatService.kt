@@ -55,6 +55,27 @@ class ChatService(
     fun setPolicy(username: String, chatId: UUID, policy: JoinPolicy): Mono<Boolean> =
         findOwnedRoom(username, chatId).flatMap { update(chatId, Update().set("policy", policy)) }
 
+    /** The owner has to transfer the chat first, so that no chat is left without one. */
+    fun leave(username: String, chatId: UUID): Mono<Boolean> =
+        requireMember(username, chatId)
+            // chats created before the join policies have no room, and so no owner
+            .then(mongoTemplate.findById(chatId, ChatRoom::class.java).map { it.owner == username }.defaultIfEmpty(false))
+            .flatMap { owner ->
+                if (owner) denied("transfer the chat to another member before leaving") else drop(username, chatId)
+            }
+
+    /** Also revokes an invitation or a pending request. */
+    fun remove(owner: String, chatId: UUID, username: String): Mono<Boolean> =
+        findOwnedRoom(owner, chatId).flatMap {
+            if (username == owner) denied("transfer the chat to another member before leaving")
+            else drop(username, chatId)
+        }
+
+    fun transferOwnership(owner: String, chatId: UUID, newOwner: String): Mono<Boolean> =
+        findOwnedRoom(owner, chatId)
+            .then(requireMember(newOwner, chatId))
+            .then(update(chatId, Update().set("owner", newOwner)))
+
     fun requireMember(username: String, chatId: UUID): Mono<Void> =
         isMember(username, chatId).flatMap { member ->
             if (member) Mono.empty() else denied("not a member of this chat")
@@ -72,6 +93,10 @@ class ChatService(
         username in room.invited -> addMember(username, room.id)
         else -> denied("an invitation is required to join this chat")
     }
+
+    private fun drop(username: String, chatId: UUID): Mono<Boolean> =
+        userChats.removeUserFromChat(Mono.just(username), chatId)
+            .then(update(chatId, Update().pull("invited", username).pull("pending", username)))
 
     private fun addMember(username: String, chatId: UUID) =
         userChats.insertUserOnChat(Mono.just(username), chatId)

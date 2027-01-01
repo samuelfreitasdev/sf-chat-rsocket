@@ -8,6 +8,8 @@ interface UserChatsPort {
 
     fun insertUserOnChat(username: Mono<String>, chatId: UUID): Mono<Boolean>
 
+    fun removeUserFromChat(username: Mono<String>, chatId: UUID): Mono<Boolean>
+
     fun findUserChatRooms(username: Mono<String>): Mono<Set<UUID>>
 
     fun clear(): Flux<UserChats>

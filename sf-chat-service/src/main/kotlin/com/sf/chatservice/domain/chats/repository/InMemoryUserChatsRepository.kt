@@ -23,6 +23,12 @@ class InMemoryUserChatsRepository(
             .map { true }
     }
 
+    override fun removeUserFromChat(username: Mono<String>, chatId: UUID): Mono<Boolean> {
+        return username
+            .doOnNext { userChats.computeIfPresent(it) { _, chats -> chats - chatId } }
+            .map { true }
+    }
+
     override fun findUserChatRooms(username: Mono<String>): Mono<Set<UUID>> {
         return username
             .mapNotNull { userChats[it] }

@@ -33,6 +33,16 @@ class MongoChatsRepository(
         }
     }
 
+    override fun removeUserFromChat(username: Mono<String>, chatId: UUID): Mono<Boolean> {
+        return username.flatMap { name ->
+            val query = Query.query(Criteria.where("username").`is`(name))
+
+            mongoTemplate.updateFirst(query, Update().pull("chats", chatId), UserChats::class.java)
+                .doOnNext { logger.info { "Removing $name from $chatId" } }
+                .map { true }
+        }
+    }
+
     override fun findUserChatRooms(username: Mono<String>): Mono<Set<UUID>> {
         return username
             .map { Query.query(Criteria.where("username").`is`(it)) }

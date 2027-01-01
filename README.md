@@ -27,6 +27,9 @@ flowchart LR
 | `get-join-requests` | the owner lists who waits for approval |
 | `decide-join-request` | the owner approves or refuses a request |
 | `set-join-policy` | the owner changes who may join |
+| `leave-chat` | leaves a room |
+| `remove-from-chat` | the owner removes a member or revokes an invitation |
+| `transfer-ownership` | the owner hands the room to another member |
 | `get-user-chats` | lists the user's rooms |
 | `send-message` | saves one message |
 | `messages-stream` | streams new messages from the user's rooms |
@@ -45,7 +48,8 @@ The owner chooses a policy per chat, on creation or later with `set-join-policy`
 | `APPROVAL` | who the owner approved; `join-chat` answers `false` while the request waits |
 | `OPEN` | anyone who has the chat id |
 
-Only members can send to a chat or receive its messages. Chats created before the join policies keep their members but
+Only members can send to a chat or receive its messages. A member can leave; the owner has to transfer the chat first.
+A removed member needs a new invitation or approval, but can join an `OPEN` chat again. Chats created before the join policies keep their members but
 accept nobody new.
 
 ## Stack
@@ -97,6 +101,9 @@ Connect over TCP to port 7000. Send the `access_token` as authentication metadat
 | `get-join-requests` | request/response | `{"chatId": "<uuid>"}` | `["<name>"]` |
 | `decide-join-request` | request/response | `{"chatId": "<uuid>", "username": "<name>", "approve": true}` | `true` |
 | `set-join-policy` | request/response | `{"chatId": "<uuid>", "policy": "OPEN"}` | `true` |
+| `leave-chat` | request/response | `{"chatId": "<uuid>"}` | `true` |
+| `remove-from-chat` | request/response | `{"chatId": "<uuid>", "username": "<name>"}` | `true` |
+| `transfer-ownership` | request/response | `{"chatId": "<uuid>", "username": "<name>"}` | `true` |
 | `get-user-chats` | request/response | none | `["<uuid>"]` |
 | `send-message` | request/response | message | stored message |
 | `messages-stream` | request/stream | none | stream of messages |
@@ -115,7 +122,7 @@ cd sf-chat-service && ./gradlew test
 
 ## Known limitations
 
-- Nobody can leave or be removed from a chat, and ownership cannot be transferred.
+- There is no ban list: someone removed from an `OPEN` chat can join it again.
 - The compose file uses development credentials and no TLS.
 
 See the [open issues](https://github.com/samuelfreitasdev/sf-chat-rsocket/issues) for the rest.
