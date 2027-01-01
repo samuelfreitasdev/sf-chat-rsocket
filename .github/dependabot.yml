@@ -1,37 +1,26 @@
 version: 2
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: monthly
 updates:
   - package-ecosystem: gradle
     directory: /sf-chat-service
-    schedule:
-      interval: monthly
-    groups:
-      gradle-sf-chat-service-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   - package-ecosystem: gradle
     directory: /sf-service-discovery
-    schedule:
-      interval: monthly
-    groups:
-      gradle-sf-service-discovery-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   - package-ecosystem: docker
     directory: /sf-chat-service
-    schedule:
-      interval: monthly
-    groups:
-      docker-sf-chat-service-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   - package-ecosystem: docker
     directory: /sf-service-discovery
-    schedule:
-      interval: monthly
-    groups:
-      docker-sf-service-discovery-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
   - package-ecosystem: docker-compose
     directory: /
-    schedule:
-      interval: monthly
-    groups:
-      docker-compose-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
