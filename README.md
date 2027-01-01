@@ -23,7 +23,8 @@ flowchart LR
 | `messages-stream` | streams new messages from the user's rooms |
 | `chat-channel` | two-way channel: send and receive on the same stream |
 
-When a stream is cancelled, the service saves a resume timestamp so the next connection continues from there.
+The service saves the change stream resume token of each delivered message, so the next connection continues after
+it. Delivery is at least once: a client that drops may receive its last message again.
 
 ## Stack
 
