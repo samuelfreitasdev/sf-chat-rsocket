@@ -76,10 +76,10 @@ You need Docker and JDK 25.
 
    ```bash
    cd sf-chat-service
-   SPRING_RSOCKET_SERVER_PORT=7000 ./gradlew bootRun
+   ./gradlew bootRun
    ```
 
-   The variable is needed because `application.yaml` sets no RSocket port.
+   The RSocket server listens on port 7000.
 
 4. Get a token:
 

@@ -11,7 +11,7 @@ spring:
   rsocket:
     server:
       transport: tcp
-  #      port: 9090
+      port: 7000
   security:
     oauth2:
       resourceserver:
