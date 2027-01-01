@@ -13,7 +13,6 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.stereotype.Controller
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
-import reactor.core.scheduler.Schedulers
 import java.time.Clock
 
 private val logger = KotlinLogging.logger {}
@@ -36,17 +35,16 @@ class MessageController(
             incomingMessages.map { it.toMessageDocument(username, clock) }
         }
 
-        val incomingMessagesSubscription = messageRepository.saveAll(messages)
-            .then()
-            .subscribeOn(Schedulers.boundedElastic())
-            .subscribe()
+        val saveFailures = messageRepository.saveAll(messages)
+            .then(Mono.empty<Message>())
 
         val userChats = userChatsPort.findUserChatRooms(userNameMono)
-
-        return messageWatcher.newMessagesForChats(userChats, userNameMono)
+        val newMessages = messageWatcher.newMessagesForChats(userChats, userNameMono)
             .doOnNext { logger.info { "New messages for user $it" } }
-            .doOnCancel { incomingMessagesSubscription.dispose() }
-            .doOnError { logger.error(it) { "Error while fetching messages for user $it" } }
+
+        // merged so that a failure to store ends the channel with an error the sender receives
+        return Flux.merge(saveFailures, newMessages)
+            .doOnError { logger.error(it) { "Error in chat channel" } }
     }
 
     @MessageMapping("send-message")
