@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.rsocket.server.LocalRSocketServerPort
@@ -29,7 +30,7 @@ class ChatBaseTest {
     protected var port: Int? = 0
 
     @Autowired
-    protected lateinit var builder: RSocketRequester.Builder
+    protected lateinit var builders: ObjectProvider<RSocketRequester.Builder>
 
     @Autowired
     protected lateinit var userChatsRepository: UserChatsPort
@@ -62,7 +63,8 @@ class ChatBaseTest {
 
     private fun setupRequesterFor(token: String): RSocketRequester {
         @Suppress("DEPRECATION")
-        return builder
+        // one builder per user: a builder keeps every setup token it was given, and the server reads the first
+        return builders.getObject()
             .rsocketStrategies { it.encoder(BearerTokenAuthenticationEncoder()) }
             .setupMetadata(token, BearerTokenMetadata.BEARER_AUTHENTICATION_MIME_TYPE)
             .tcp("localhost", port!!)

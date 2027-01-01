@@ -1,6 +1,7 @@
 package com.sf.chatservice.app.message
 
 import com.sf.chatservice.app.ChatBaseTest
+import com.sf.chatservice.domain.chats.api.ChatCreatedResponse
 import com.sf.chatservice.domain.message.api.Message
 import com.sf.chatservice.domain.message.repository.MessageRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -21,11 +22,18 @@ class MessageSenderTest : ChatBaseTest() {
     private fun spoofedMessage(chatId: UUID) =
         mapOf("usernameFrom" to "user2", "content" to "hello", "chatRoomId" to chatId)
 
+    private fun createChat() = requesterUser1!!
+        .route("create-chat")
+        .data("chat")
+        .retrieveMono(ChatCreatedResponse::class.java)
+        .block(timeout)!!
+        .chatId
+
     @Test
     fun `send-message takes the sender from the token`() {
         val message = requesterUser1!!
             .route("send-message")
-            .data(spoofedMessage(UUID.randomUUID()))
+            .data(spoofedMessage(createChat()))
             .retrieveMono(Message::class.java)
             .block(timeout)!!
 
@@ -34,7 +42,7 @@ class MessageSenderTest : ChatBaseTest() {
 
     @Test
     fun `chat-channel takes the sender from the token`() {
-        val chatId = UUID.randomUUID()
+        val chatId = createChat()
 
         val channel = requesterUser1!!
             .route("chat-channel")

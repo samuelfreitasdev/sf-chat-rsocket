@@ -29,7 +29,7 @@ class MessageControllerTest : ChatBaseTest() {
     fun `It a user should be able to join an existing chat`() {
         val chatId = requesterUser1!!
             .route("create-chat")
-            .data("create")
+            .data("OPEN")
             .retrieveMono(ChatCreatedResponse::class.java)
             .map(ChatCreatedResponse::chatId)
             .block()!!
@@ -66,7 +66,7 @@ class MessageControllerTest : ChatBaseTest() {
     fun `It a user1 should be able to get messages from user2`() {
         val chatId = requesterUser1!!
             .route("create-chat")
-            .data("chat-name")
+            .data("OPEN")
             .retrieveMono(ChatCreatedResponse::class.java)
             .map(ChatCreatedResponse::chatId)
             .block()!!
