@@ -18,7 +18,7 @@ class InMemoryUserChatsRepository(
 
     override fun insertUserOnChat(username: Mono<String>, chatId: UUID): Mono<Boolean> {
         return username
-            .mapNotNull { userChats.computeIfAbsent(it) { setOf(chatId) } }
+            .mapNotNull { userChats.merge(it, setOf(chatId)) { current, added -> current + added } }
             .doOnNext { logger.info { "[$it] user added to chat $chatId" } }
             .map { true }
     }
