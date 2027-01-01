@@ -7,6 +7,7 @@ import com.sf.chatservice.domain.chats.api.InviteRequest
 import com.sf.chatservice.domain.chats.api.JoinChatRequest
 import com.sf.chatservice.domain.chats.api.JoinDecisionRequest
 import com.sf.chatservice.domain.chats.api.JoinPolicyRequest
+import com.sf.chatservice.domain.chats.api.MemberRequest
 import com.sf.chatservice.domain.chats.repository.JoinPolicy
 import com.sf.chatservice.domain.chats.repository.UserChatsPort
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -56,6 +57,18 @@ class ChatController(
     @MessageMapping("set-join-policy")
     fun setJoinPolicy(request: JoinPolicyRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
         jwtUsername(jwtMono).flatMap { chatService.setPolicy(it, request.chatId, request.policy) }
+
+    @MessageMapping("leave-chat")
+    fun leave(request: ChatRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.leave(it, request.chatId) }
+
+    @MessageMapping("remove-from-chat")
+    fun remove(request: MemberRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.remove(it, request.chatId, request.username) }
+
+    @MessageMapping("transfer-ownership")
+    fun transferOwnership(request: MemberRequest, @AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Boolean> =
+        jwtUsername(jwtMono).flatMap { chatService.transferOwnership(it, request.chatId, request.username) }
 
     @MessageMapping("get-user-chats")
     fun getUserChats(@AuthenticationPrincipal jwtMono: Mono<Jwt>): Mono<Set<UUID>> {
