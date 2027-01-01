@@ -1,0 +1,13 @@
+{
+  "realm": "sf-chat",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "sf-chat-cli",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false
+    }
+  ]
+}
